@@ -40,13 +40,13 @@ public class MainActivity extends Activity {
     private SharedPreferences p;
     private LinearLayout root;
     private TextView statusText, adapterText;
-    private int sizeLevel, transp;
+    private int sizeLevel, transp, tripEndDelay = 20;
     private TextView sizeText, transpText;
     private int warn = 105;
     private ScrollView sv;
     private boolean skipSave;
     private TextView warnText;
-    private SettingRow autostartRow, beepRow, demoRow, updateAutoRow;
+    private SettingRow autostartRow, beepRow, demoRow, updateAutoRow, tripRow, tripAutoEndRow;
     private LinearLayout cur;
     private static final String EXTRA_FOCUS = "focus";
     private Button overlayPermBtn;
@@ -114,6 +114,10 @@ public class MainActivity extends Activity {
         adapterText = note("");
         adapterText.setPadding(dp(12), dp(4), dp(12), dp(4));
         button(T.t("Choose adapter", "Adapter auswählen"), v -> chooseAdapter());
+        row(110, SettingRow.choice(this, T.t("Update speed", "Aktualisierung"),
+                T.t("Auto measures what the adapter and car allow", "Auto misst, was Adapter und Auto zulassen"),
+                new String[]{T.t("Auto", "Auto"), T.t("Slow", "Langsam"), "Normal", T.t("Fast", "Schnell")},
+                p.getInt(Prefs.RATE, 0), v -> p.edit().putInt(Prefs.RATE, v).apply()));
 
         // ---- 2. Look ----
         card("2", T.t("Look", "Aussehen"));
@@ -213,6 +217,27 @@ public class MainActivity extends Activity {
                 "Speichert alle Einstellungen (Adapter, Anzeige, Werte, Reihenfolge …) in einer Datei, z. B. vor einem Zurücksetzen des Radios."));
         button(T.t("Save settings to a file", "Einstellungen in Datei sichern"), v -> backupSave());
         button(T.t("Restore settings from a file", "Einstellungen aus Datei wiederherstellen"), v -> backupLoad());
+
+        // ---- 10. Last trip ----
+        card("10", T.t("Last trip", "Letzte Fahrt"));
+        tripRow = row(870, SettingRow.toggle(this, T.t("Record trips", "Fahrten aufzeichnen"),
+                T.t("Average and maximum of speed, rpm, temperature and fuel", "Durchschnitt und Maximum von Tempo, Drehzahl, Temperatur und Verbrauch"),
+                p.getBoolean(Prefs.TRIP, false), v -> save()));
+        tripAutoEndRow = row(871, SettingRow.toggle(this, T.t("End trip automatically", "Fahrt automatisch beenden"),
+                T.t("When the engine is off. Turn off for start-stop cars.", "Wenn der Motor aus ist. Bei Start-Stopp-Autos ausschalten."),
+                p.getBoolean(Prefs.TRIP_AUTOEND, true), v -> save()));
+        tripEndDelay = Prefs.tripEndDelay(p);
+        row(872, SettingRow.number(this, T.t("End after", "Beenden nach"), T.t("Seconds the engine is off", "Sekunden Motor aus"),
+                5, 60, tripEndDelay, v -> v + " s", v -> { tripEndDelay = v; save(); }));
+        java.util.List<String[]> tl = Trip.lines(p);
+        if (tl == null) {
+            note(T.t("No trip recorded yet.", "Noch keine Fahrt aufgezeichnet."));
+        } else {
+            for (String[] rowx : tl) {
+                TextView n = note(rowx[0] + ":  " + rowx[1]);
+                n.setTextColor(0xFFFFFFFF);
+            }
+        }
 
         // ---- Help ----
         card("?", T.t("How to use", "Bedienung"));
@@ -615,6 +640,9 @@ public class MainActivity extends Activity {
                 .putBoolean(Prefs.AUTOSTART, autostartRow.isOn())
                 .putBoolean(Prefs.DEMO, demoRow.isOn())
                 .putBoolean(Prefs.AUTO_UPDATE, updateAutoRow.isOn())
+                .putBoolean(Prefs.TRIP, tripRow.isOn())
+                .putBoolean(Prefs.TRIP_AUTOEND, tripAutoEndRow.isOn())
+                .putInt(Prefs.TRIP_END_DELAY, tripEndDelay)
                 .apply();
     }
 

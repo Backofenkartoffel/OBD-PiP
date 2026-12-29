@@ -376,6 +376,21 @@ public class OverlayService extends Service {
     }
 
     /** Zeichnet das Overlay: Design (Standard/Rundinstrumente) × Anordnung (klassisch/nebeneinander/untereinander). */
+    /** The brief "last trip" summary shown in the overlay when the engine goes off. */
+    private void buildTripBanner(float s) {
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(dp(14 * s), dp(10 * s), dp(14 * s), dp(10 * s));
+        TextView title = tv(T.t("LAST TRIP", "LETZTE FAHRT"), 11 * s, 0xFFBBBBBB, true);
+        title.setLetterSpacing(0.1f);
+        box.addView(title);
+        List<String[]> l = Trip.lines(prefs);
+        if (l != null) for (String[] row : l) {
+            box.addView(tv(row[0], 9 * s, 0xFFBBBBBB, false));
+            box.addView(tv(row[1], 14 * s, 0xFFFFFFFF, true));
+        }
+    }
+
     private void buildOverlay() {
         float s = scale();
         int layout = prefs.getInt(Prefs.LAYOUT, 0);
@@ -385,6 +400,10 @@ public class OverlayService extends Service {
         box.removeAllViews();
         bg.setCornerRadius(dp(14 * s));
         bg.setColor(Prefs.overlayBackground(prefs));
+        if (tripBanner != null) {
+            if (SystemClock.elapsedRealtime() < tripBannerUntil) { bg.setStroke(0, 0); buildTripBanner(s); return; }
+            tripBanner = null;
+        }
         // Gauge design: no coloured frame, the coolant gauge shows the warning colour itself
         // No coloured frame any more: in the gauge design the arc shows the warning colour,
         // in the number design a small bar under the coolant temperature does
@@ -603,6 +622,35 @@ public class OverlayService extends Service {
             new Item("thr", Prefs.SHOW_THR, T.t("Throttle", "Drossel"), 0x11, 1, 0, 100, Double.NaN),
     };
     private int baro = 101;   // kPa, wird ersetzt falls das Steuergerät PID 33 liefert
+    private int batchSleep = 250;   // ms between read batches, from the speed setting / self-test
+
+    // "Last trip": recorded while the engine runs, shown briefly in the overlay and in the settings afterwards.
+    private Trip trip;
+    private long idleSinceMs;
+    private volatile String tripBanner;
+    private volatile long tripBannerUntil;
+
+    private double rpmVal(Transport t) throws Exception { int[] d = parsePid(t.command("010C", 3000), 0x0C, 2); return d == null ? Double.NaN : (d[0] * 256 + d[1]) / 4.0; }
+    private double speedVal(Transport t) throws Exception { int[] d = parsePid(t.command("010D", 3000), 0x0D, 1); return d == null ? Double.NaN : d[0]; }
+    private double fuelRateVal(Transport t) throws Exception { int[] d = parsePid(t.command("015E", 3000), 0x5E, 2); return d == null ? Double.NaN : (d[0] * 256 + d[1]) / 20.0; }
+
+    /** Finishes the current trip: stores it and shows the short overlay summary, if the car actually moved. */
+    private void endTrip() {
+        if (trip != null) {
+            if (trip.moved()) { trip.save(prefs); showTripSummary(); }
+            trip = null;
+        }
+        idleSinceMs = 0;
+    }
+
+    private void showTripSummary() {
+        String txt = Trip.overlayText(prefs);
+        if (txt == null) return;
+        tripBanner = txt;
+        tripBannerUntil = SystemClock.elapsedRealtime() + 9000;
+        ui.post(this::renderOverlay);
+        ui.postDelayed(this::renderOverlay, 9300);
+    }
 
     private List<Reading> extraList() {
         List<Reading> l = new ArrayList<>();
@@ -656,11 +704,20 @@ public class OverlayService extends Service {
             if (paused) { sleep(500); continue; }
 
             if (prefs.getBoolean(Prefs.DEMO, false)) {
-                demo = demo >= 112 ? 20 : demo + 3;
+                boolean wrapped = demo >= 112;
+                demo = wrapped ? 20 : demo + 3;
                 showTemp(demo);
                 demoItems(demo);
                 showExtra(extraList());
                 status = T.t("Demo mode – ", "Demo-Modus – ") + T.temp(demo);
+                if (prefs.getBoolean(Prefs.TRIP, false)) {
+                    // a simulated drive, so the trip summary can be tried without a car; it finishes each
+                    // time the demo temperature wraps around (~every 30 s) and then shows its overlay summary
+                    if (trip == null) trip = new Trip();
+                    double load = (Math.sin(SystemClock.elapsedRealtime() / 3000.0) + 1) / 2;
+                    trip.sample(800 + load * 2500, load * 120, demo, 2 + load * 12);
+                    if (wrapped) endTrip();
+                }
                 sleep(1000);
                 continue;
             }
@@ -703,6 +760,20 @@ public class OverlayService extends Service {
                 }
                 for (Item it : items) { it.set("…", Double.NaN); it.lastRead = 0; }
 
+                // How fast to poll: a short self-test measures the adapter/car round-trip, or a fixed level.
+                int rate = prefs.getInt(Prefs.RATE, 0);
+                if (rate == 0) {
+                    long t0 = SystemClock.elapsedRealtime();
+                    int ok = 0;
+                    for (int i = 0; i < 5; i++) if (parseCoolant(t.command("0105", 3000)) != null) ok++;
+                    long avg = (SystemClock.elapsedRealtime() - t0) / 5;
+                    batchSleep = avg < 120 ? 30 : avg < 250 ? 60 : avg < 500 ? 150 : 300;
+                    if (ok > 0) status = T.t("Speed test: ~", "Tempo-Test: ~") + Math.max(1, Math.round(1000.0 / Math.max(1, avg)))
+                            + T.t(" readings/s", " Abfragen/s");
+                } else {
+                    batchSleep = rate == 1 ? 400 : rate == 3 ? 30 : 200;
+                }
+
                 int fails = 0;
                 long lastCoolant = 0;
                 while (alive && !paused) {
@@ -720,6 +791,24 @@ public class OverlayService extends Service {
                             status = T.t("Unexpected answer: ", "Unerwartete Antwort: ") + r.replaceAll("\\s+", " ");
                             if (fails >= 5) throw new Exception(T.t("No data from the car – is the ignition on?", "Keine Daten vom Fahrzeug – ist die Zündung an?"));
                         }
+                        if (prefs.getBoolean(Prefs.TRIP, false)) {
+                            double rpm = rpmVal(t);
+                            double speed = sup[0x0D] ? speedVal(t) : Double.NaN;
+                            double fuel = sup[0x5E] ? fuelRateVal(t) : Double.NaN;
+                            double coolC = v != null ? v : Double.NaN;
+                            if (!Double.isNaN(rpm) && rpm > 0) {
+                                if (trip == null) trip = new Trip();
+                                idleSinceMs = 0;
+                                trip.sample(rpm, speed, coolC, fuel);
+                            } else if (trip != null) {
+                                trip.sample(0, speed, coolC, fuel);
+                                if (trip.moved()) {
+                                    if (idleSinceMs == 0) idleSinceMs = now;
+                                    if (prefs.getBoolean(Prefs.TRIP_AUTOEND, true)
+                                            && now - idleSinceMs >= Prefs.tripEndDelay(prefs) * 1000L) endTrip();
+                                }
+                            }
+                        }
                     }
                     boolean any = false;
                     for (Item it : items) {
@@ -731,7 +820,7 @@ public class OverlayService extends Service {
                         readItem(t, it, sup);
                     }
                     showExtra(extraList());
-                    sleep(any ? 250 : 1500);
+                    sleep(any ? batchSleep : 1500);
                 }
             } catch (InterruptedException ignored) {
             } catch (SecurityException e) {
@@ -745,6 +834,7 @@ public class OverlayService extends Service {
             } finally {
                 if (t != null) t.close();
                 current = null;
+                endTrip();   // ignition off usually drops the connection: finish the trip here
             }
             if (!paused) showExtra(new ArrayList<>());
             if (alive && !paused) sleep(4000);

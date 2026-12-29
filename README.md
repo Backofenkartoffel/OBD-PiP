@@ -54,6 +54,8 @@ to continue.
 **More**
 - **Autostart** at boot, on a Bluetooth connection or through an accessibility service
 - **In-app update** from GitHub, with a daily check
+- **Last trip**: records a drive and shows duration, distance, average/max speed, rpm, temperature and fuel use
+- **Update speed**: Auto (measures what the adapter and car allow) or Slow / Normal / Fast
 - **Demo mode**, **English or German**, **°C or °F**, **backup** of the settings to a file
 
 ### Position, size and transparency
@@ -81,7 +83,7 @@ Every section is a card, every setting a row: name on the left, value on the rig
 | Section | What to set |
 |---|---|
 | (top) | Status, start or stop the overlay, allow *Display over other apps* |
-| 1. OBD adapter | Connection (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
+| 1. OBD adapter | Connection, the adapter, and the update speed (Auto / Slow / Normal / Fast) |
 | 2. Look | Design, layout, size, text size, background transparency |
 | 3. Position | Free (drag) or fixed |
 | 4. Values and order | Which values are shown, and in which order |
@@ -90,6 +92,7 @@ Every section is a card, every setting a row: name on the left, value on the rig
 | 7. Reliable autostart | Accessibility service for radios that block the normal autostart |
 | 8. Update | Installed version, daily check, search and install updates |
 | 9. Backup | Save the settings to a file, restore them |
+| 10. Last trip | Record trips and show the summary of the last one |
 
 | Position setting | Changing a value with the knob |
 |---|---|

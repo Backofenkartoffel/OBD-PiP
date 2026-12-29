@@ -56,6 +56,8 @@ OBD-App), nochmal antippen macht weiter.
 **Weiteres**
 - **Autostart** beim Hochfahren, bei einer Bluetooth-Verbindung oder über eine Bedienungshilfe
 - **Update in der App** von GitHub, mit täglicher Prüfung
+- **Letzte Fahrt**: zeichnet eine Fahrt auf und zeigt Dauer, Strecke, ⌀/max Tempo, Drehzahl, Temperatur und Verbrauch
+- **Aktualisierung**: Auto (misst, was Adapter und Auto zulassen) oder Langsam / Normal / Schnell
 - **Demo-Modus**, **Deutsch oder Englisch**, **°C oder °F**, **Sicherung** der Einstellungen in eine Datei
 
 ### Position, Größe und Transparenz
@@ -86,7 +88,7 @@ eine Karte, jede Einstellung eine Zeile: Name links, Wert rechts (‹ Wert › o
 | Bereich | Was einstellen |
 |---|---|
 | (oben) | Status, Overlay starten oder beenden, „Über anderen Apps einblenden“ erlauben |
-| 1. OBD-Adapter | Verbindung (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
+| 1. OBD-Adapter | Verbindung, Adapter und Aktualisierung (Auto / Langsam / Normal / Schnell) |
 | 2. Aussehen | Design, Anordnung, Größe, Textgröße, Transparenz des Hintergrunds |
 | 3. Position | Frei (ziehen) oder fest |
 | 4. Werte und Reihenfolge | Welche Werte angezeigt werden und in welcher Reihenfolge |
@@ -95,6 +97,7 @@ eine Karte, jede Einstellung eine Zeile: Name links, Wert rechts (‹ Wert › o
 | 7. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
 | 8. Update | Installierte Version, tägliche Prüfung, Updates suchen und installieren |
 | 9. Sicherung | Einstellungen in eine Datei speichern bzw. wiederherstellen |
+| 10. Letzte Fahrt | Fahrten aufzeichnen und die letzte zusammenfassen |
 
 | Einstellung Position | Wert mit dem Drehknopf ändern |
 |---|---|

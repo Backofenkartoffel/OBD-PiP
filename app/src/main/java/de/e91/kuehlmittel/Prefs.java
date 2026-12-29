@@ -32,6 +32,17 @@ final class Prefs {
     /** Values the car supplied at the last connection (comma-separated ids); empty = never connected. */
     static final String SUPPORTED = "supported";
 
+    // Trip summary ("last trip"): record a drive and show averages/maxima afterwards.
+    static final String TRIP = "trip";                 // feature on/off (default off)
+    static final String TRIP_AUTOEND = "tripAutoEnd";  // end the trip by itself when the engine is off (default on)
+    static final String TRIP_END_DELAY = "tripEndDelay";  // seconds of rpm 0 before the trip ends (default 20)
+    static final String LAST_TRIP = "lastTrip";        // the last finished trip, as JSON
+
+    static int tripEndDelay(SharedPreferences p) { return Math.max(5, p.getInt(TRIP_END_DELAY, 20)); }
+
+    /** How fast values are polled: 0 auto (measured on connect), 1 slow, 2 normal, 3 fast. */
+    static final String RATE = "rate";
+
     /** Overlay size in 7 levels (0 tiny … 6 extra large). Replaces the old 3-level SIZE (0 small, 1 medium, 2 large). */
     static final String SIZE_LEVEL = "sizeLevel";
     static final float[] SIZE_SCALE = {0.4f, 0.5f, 0.65f, 0.8f, 1.0f, 1.4f, 1.8f};

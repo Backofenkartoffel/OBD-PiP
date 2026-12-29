@@ -2,6 +2,16 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.12
+
+- **Last trip**: records a drive and sums it up afterwards — duration, distance, average and maximum speed,
+  engine speed and coolant temperature, plus fuel use when the car supplies the fuel rate. The summary
+  appears briefly in the overlay when the engine goes off and stays in the settings under "10. Last trip".
+  Turn it on there; "End trip automatically" can be switched off for start-stop cars, and the delay is
+  adjustable.
+- **Update speed**: new setting under "1. OBD adapter". "Auto" runs a short speed test on connect and picks
+  how fast to poll based on what the adapter and car allow; Slow / Normal / Fast set it by hand.
+
 ## 26.11
 
 - **Classic number layout**: each value now shows its name and, on the next line, the value with its unit
