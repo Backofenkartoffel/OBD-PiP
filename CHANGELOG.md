@@ -2,6 +2,12 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.12.1
+
+- **Controller test**: new button under "How to use". If a car controller (e.g. iDrive/CCC) does not operate
+  the settings, open the test, use the controller, and it shows the raw key/turn codes — so they can be
+  mapped in a later version.
+
 ## 26.12
 
 - **Last trip**: records a drive and sums it up afterwards — duration, distance, average and maximum speed,

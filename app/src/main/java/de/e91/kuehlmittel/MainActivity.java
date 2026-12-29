@@ -245,6 +245,9 @@ public class MainActivity extends Activity {
                 + T.t("• Tap: pause – frees the adapter, e.g. for another OBD app. Tap again: resume\n", "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für eine andere OBD-App. Nochmal antippen: weiter\n")
                 + T.t("• Long press: open these settings\n", "• Lange drücken: diese Einstellungen öffnen\n")
                 + T.t("• Colours: blue < " + T.temp(70) + ", green normal, orange close to the warning limit, red from the warning limit", "• Farben: blau < " + T.temp(70) + ", grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle"));
+        note(T.t("Controller (e.g. iDrive/CCC) not working? Open the test, use the controller, and report the codes.",
+                "Controller (z. B. iDrive/CCC) geht nicht? Test öffnen, Controller bedienen und die Codes melden."));
+        button(T.t("Controller test", "Controller-Test"), v -> startActivity(new Intent(this, ControllerTestActivity.class)));
 
         int focus = getIntent().getIntExtra(EXTRA_FOCUS, 0);
         if (focus != 0) {

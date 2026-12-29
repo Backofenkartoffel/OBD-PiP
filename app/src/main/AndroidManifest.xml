@@ -24,6 +24,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".ControllerTestActivity" android:exported="false"
+            android:label="OBD PiP" android:theme="@android:style/Theme.Material" />
         <activity android:name=".StarterActivity" android:exported="true"
             android:label="OBD PiP Start"
             android:icon="@drawable/ic_launcher"
