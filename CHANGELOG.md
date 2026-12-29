@@ -2,6 +2,12 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.12.3
+
+- **Tidier settings**: a menu button (☰) top-left opens the sections one at a time (Adapter, Look, Position,
+  Values, Warning, General, Autostart, Update, Backup, Last trip, How to use), instead of one long list. The
+  bar shows the current section.
+
 ## 26.12.2
 
 - **In-app update fixed**: the update no longer fails with "has no APK file" when the release's APK is still

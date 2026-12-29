@@ -48,6 +48,9 @@ public class MainActivity extends Activity {
     private TextView warnText;
     private SettingRow autostartRow, beepRow, demoRow, updateAutoRow, tripRow, tripAutoEndRow;
     private LinearLayout cur;
+    private final java.util.List<android.view.View> cards = new java.util.ArrayList<>();
+    private final java.util.List<String> cardTitles = new java.util.ArrayList<>();
+    private TextView barTitle;
     private static final String EXTRA_FOCUS = "focus";
     private Button overlayPermBtn;
     private TextView accessText;
@@ -71,13 +74,18 @@ public class MainActivity extends Activity {
         p = Prefs.get(this);
         if (getActionBar() != null) getActionBar().hide();   // the first card shows the name
         getWindow().setStatusBarColor(0xFF111316);
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setBackgroundColor(0xFF111316);
+        outer.addView(topBar(), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         sv = new ScrollView(this);
         sv.setBackgroundColor(0xFF111316);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(12), dp(12), dp(12), dp(24));
         sv.addView(root);
-        setContentView(sv);
+        outer.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(outer);
         cur = root;
 
         // ---- Status and start ----
@@ -250,10 +258,15 @@ public class MainActivity extends Activity {
         button(T.t("Controller test", "Controller-Test"), v -> startActivity(new Intent(this, ControllerTestActivity.class)));
 
         int focus = getIntent().getIntExtra(EXTRA_FOCUS, 0);
+        int startCard = 0;
         if (focus != 0) {
             View f = findViewById(focus);
-            if (f != null) h.post(() -> { f.requestFocus(); });
+            if (f != null) {
+                startCard = cardIndexOf(f);
+                h.post(f::requestFocus);
+            }
         }
+        showCard(Math.max(0, startCard));
         requestRuntimePermissions();
     }
 
@@ -455,6 +468,62 @@ public class MainActivity extends Activity {
         head.addView(t);
         c.addView(head);
         cur = c;
+        cards.add(c);
+        cardTitles.add(num == null ? title : num + ". " + title);
+    }
+
+    /** Top bar with a boxed menu button on the left; it opens the sections as a list. */
+    private android.view.View topBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(10), dp(8), dp(12), dp(8));
+        bar.setBackgroundColor(0xFF15181C);
+
+        TextView menu = new TextView(this);
+        menu.setText("\u2630");   // ☰
+        menu.setTextColor(SettingRow.ACCENT);
+        menu.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        menu.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
+        box.setCornerRadius(dp(8));
+        box.setStroke(dp(2), SettingRow.ACCENT);
+        menu.setBackground(box);
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(44), dp(38));
+        mp.rightMargin = dp(12);
+        menu.setOnClickListener(v -> openMenu(v));
+        bar.addView(menu, mp);
+
+        barTitle = new TextView(this);
+        barTitle.setText("OBD PiP");
+        barTitle.setTextColor(0xFFFFFFFF);
+        barTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        barTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        bar.addView(barTitle);
+        return bar;
+    }
+
+    private void openMenu(android.view.View anchor) {
+        android.widget.PopupMenu pm = new android.widget.PopupMenu(this, anchor);
+        for (int i = 0; i < cardTitles.size(); i++) pm.getMenu().add(0, i, i, cardTitles.get(i));
+        pm.setOnMenuItemClickListener(item -> { showCard(item.getItemId()); return true; });
+        pm.show();
+    }
+
+    /** Which section card contains the given view (e.g. a focused row), or 0 (home). */
+    private int cardIndexOf(View v) {
+        for (android.view.ViewParent par = v.getParent(); par instanceof View; par = par.getParent()) {
+            int i = cards.indexOf(par);
+            if (i >= 0) return i;
+        }
+        return 0;
+    }
+
+    /** Shows only one section; the others are hidden, so the screen stays tidy. */
+    private void showCard(int idx) {
+        for (int i = 0; i < cards.size(); i++) cards.get(i).setVisibility(i == idx ? View.VISIBLE : View.GONE);
+        if (barTitle != null) barTitle.setText(idx == 0 ? "OBD PiP" : cardTitles.get(idx));
+        sv.scrollTo(0, 0);
     }
 
     private SettingRow row(int id, SettingRow r) {
