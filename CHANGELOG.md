@@ -2,6 +2,14 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.13
+
+- **Tidier settings**: the ☰ menu groups the sections (Connection, Display, Values, Warning, Last trip, General,
+  Update & backup, How to use) instead of many single entries; no more duplicate "OBD / OBD adapter".
+- **Boost on more cars**: when several control units answer (e.g. engine and gearbox on a BMW), the supported-value
+  masks are now merged, so a value only the engine reports (such as boost, PID 010B) is no longer missed.
+- **Last trip appears at once**: the summary shows the moment the engine stops (rpm 0), no longer after a delay.
+
 ## 26.12.3
 
 - **Tidier settings**: a menu button (☰) top-left opens the sections one at a time (Adapter, Look, Position,

@@ -583,10 +583,19 @@ public class OverlayService extends Service {
 
     /** Unterstützte PIDs aus der Antwort auf 0100 / 0120 (Bitmaske). */
     private static void readSupport(String r, int base, boolean[] sup) {
-        int[] d = parsePid(r, base, 4);
-        if (d == null) return;
-        for (int b = 0; b < 32; b++) {
-            if ((d[b / 8] & (0x80 >> (b % 8))) != 0) sup[base + b + 1] = true;
+        if (r == null) return;
+        // Several ECUs can answer (e.g. engine 0x12 and gearbox 0x18 on a BMW). Merge every mask, so a value
+        // only the engine supports (such as boost 0x0B) is not missed because another ECU answered first.
+        String key = String.format("41%02X", base);
+        for (String line : r.split("[\\r\\n]+")) {
+            String s = line.replace(" ", "").toUpperCase();
+            int i = s.indexOf(key);
+            if (i < 0 || s.length() < i + 4 + 8) continue;
+            try {
+                int[] d = new int[4];
+                for (int k = 0; k < 4; k++) d[k] = Integer.parseInt(s.substring(i + 4 + k * 2, i + 6 + k * 2), 16);
+                for (int b = 0; b < 32; b++) if ((d[b / 8] & (0x80 >> (b % 8))) != 0) sup[base + b + 1] = true;
+            } catch (NumberFormatException ignored) { }
         }
     }
 
@@ -801,11 +810,16 @@ public class OverlayService extends Service {
                                 idleSinceMs = 0;
                                 trip.sample(rpm, speed, coolC, fuel);
                             } else if (trip != null) {
+                                // rpm is 0 (or no answer): the engine has stopped.
                                 trip.sample(0, speed, coolC, fuel);
-                                if (trip.moved()) {
-                                    if (idleSinceMs == 0) idleSinceMs = now;
-                                    if (prefs.getBoolean(Prefs.TRIP_AUTOEND, true)
-                                            && now - idleSinceMs >= Prefs.tripEndDelay(prefs) * 1000L) endTrip();
+                                if (trip.moved() && prefs.getBoolean(Prefs.TRIP_AUTOEND, true)) {
+                                    if (idleSinceMs == 0) {
+                                        idleSinceMs = now;
+                                        trip.save(prefs);
+                                        showTripSummary();   // show at once when the engine goes off
+                                    }
+                                    // after the delay, finish the trip so the next drive starts fresh
+                                    if (now - idleSinceMs >= Prefs.tripEndDelay(prefs) * 1000L) { trip = null; idleSinceMs = 0; }
                                 }
                             }
                         }

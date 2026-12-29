@@ -83,16 +83,14 @@ Every section is a card, every setting a row: name on the left, value on the rig
 | Section | What to set |
 |---|---|
 | (top) | Status, start or stop the overlay, allow *Display over other apps* |
-| 1. OBD adapter | Connection, the adapter, and the update speed (Auto / Slow / Normal / Fast) |
-| 2. Look | Design, layout, size, text size, background transparency |
-| 3. Position | Free (drag) or fixed |
-| 4. Values and order | Which values are shown, and in which order |
-| 5. Warning | Warning limit, warning tone |
-| 6. General | Language / Sprache, temperature unit, autostart, demo mode |
-| 7. Reliable autostart | Accessibility service for radios that block the normal autostart |
-| 8. Update | Installed version, daily check, search and install updates |
-| 9. Backup | Save the settings to a file, restore them |
-| 10. Last trip | Record trips and show the summary of the last one |
+| 1. Connection | Connection type, the adapter, and the update speed (Auto / Slow / Normal / Fast) |
+| 2. Display | Design, layout, size, text size, background transparency, position |
+| 3. Values and order | Which values are shown, and in which order |
+| 4. Warning | Warning limit, warning tone |
+| 5. Last trip | Record trips and show the summary of the last one |
+| 6. General | Language / Sprache, temperature unit, autostart, demo mode, reliable autostart |
+| 7. Update & backup | Installed version, updates, and settings backup/restore |
+| How to use | Tips and the controller test |
 
 | Position setting | Changing a value with the knob |
 |---|---|

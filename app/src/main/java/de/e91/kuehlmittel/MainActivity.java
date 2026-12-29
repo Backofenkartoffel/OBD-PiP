@@ -107,11 +107,8 @@ public class MainActivity extends Activity {
         half2.topMargin = dp(8);
         half2.leftMargin = dp(8);
         startRow.addView(stopBtn, half2);
-        note(T.t("Car controller: turn = next setting, press = change. Settings with ‹ › : press, turn to change the value, press again.",
-                "Auto-Controller: Drehen = nächste Einstellung, Drücken = ändern. Einstellungen mit ‹ › : drücken, drehen zum Ändern, nochmal drücken."));
-
-        // ---- 1. Adapter ----
-        card("1", T.t("OBD adapter", "OBD-Adapter"));
+        // ---- 1. Verbindung (Adapter) ----
+        card("1", T.t("Connection", "Verbindung"));
         int ti = Math.max(0, java.util.Arrays.asList(TRANSPORTS).indexOf(p.getString(Prefs.TRANSPORT, "classic")));
         row(100, SettingRow.choice(this, T.t("Connection", "Verbindung"),
                 T.t("Bluetooth: OBDLink, ELM327 · LE: Veepeak BLE, vLinker", "Bluetooth: OBDLink, ELM327 · LE: Veepeak BLE, vLinker"),
@@ -127,8 +124,8 @@ public class MainActivity extends Activity {
                 new String[]{T.t("Auto", "Auto"), T.t("Slow", "Langsam"), "Normal", T.t("Fast", "Schnell")},
                 p.getInt(Prefs.RATE, 0), v -> p.edit().putInt(Prefs.RATE, v).apply()));
 
-        // ---- 2. Look ----
-        card("2", T.t("Look", "Aussehen"));
+        // ---- 2. Anzeige (Aussehen + Position) ----
+        card("2", T.t("Display", "Anzeige"));
         row(400, SettingRow.choice(this, "Design", null,
                 new String[]{T.t("Numbers", "Zahlen"), T.t("Gauges", "Rundinstrumente")}, p.getInt(Prefs.STYLE, 0),
                 v -> p.edit().putInt(Prefs.STYLE, v).apply()));
@@ -146,10 +143,7 @@ public class MainActivity extends Activity {
         transp = Prefs.transp(p);
         row(810, SettingRow.number(this, T.t("Transparency", "Transparenz"), T.t("Of the background", "Des Hintergrunds"),
                 0, Prefs.TRANSP_STEPS - 1, transp, MainActivity::transpName, v -> { transp = v; save(); }));
-
-        // ---- 3. Position ----
-        card("3", "Position");
-        note(T.t("Fixed positions need no touch screen.", "Feste Positionen brauchen keinen Touchscreen."));
+        note(T.t("Position — fixed positions need no touch screen.", "Position — feste Positionen brauchen keinen Touchscreen."));
         String[] vPos = {T.t("Free (drag)", "Frei (ziehen)"), T.t("Top", "Oben"), T.t("Middle", "Mitte"), T.t("Bottom", "Unten")};
         String[] hPos = {T.t("Left", "Links"), T.t("Centre", "Mitte"), T.t("Right", "Rechts")};
         SettingRow hRow = SettingRow.choice(this, T.t("Horizontal", "Waagerecht"), null, hPos, p.getInt(Prefs.POS_H, 0),
@@ -161,8 +155,8 @@ public class MainActivity extends Activity {
         row(710, hRow);
         hRow.setEnabled(p.getInt(Prefs.POS_V, 0) != 0);
 
-        // ---- 4. Values ----
-        card("4", T.t("Values and order", "Werte und Reihenfolge"));
+        // ---- 3. Werte ----
+        card("3", T.t("Values and order", "Werte und Reihenfolge"));
         note(T.t("On/off: tap or press. Order: ▲ ▼, or with the knob press ▲▼, turn, press again.",
                 "An/Aus: antippen oder drücken. Reihenfolge: ▲ ▼, oder mit dem Knopf ▲▼ drücken, drehen, nochmal drücken."));
         valuesBox = new LinearLayout(this);
@@ -173,61 +167,16 @@ public class MainActivity extends Activity {
         note(T.t("All values are standard OBD2. Which ones a car supplies differs: after the first connection, values your car does not supply are marked here, and the overlay shows \"n/a\" for them.",
                 "Alle Werte sind Standard-OBD2. Welche ein Auto liefert, ist verschieden: Nach der ersten Verbindung sind hier die Werte markiert, die dein Auto nicht liefert; das Overlay zeigt dafür „n. v.“."));
 
-        // ---- 5. Warning ----
-        card("5", T.t("Warning", "Warnung"));
+        // ---- 4. Warnung ----
+        card("4", T.t("Warning", "Warnung"));
         warn = p.getInt(Prefs.WARN, 105);
         row(820, SettingRow.number(this, T.t("Warning from", "Warnung ab"), T.t("Coolant turns red", "Kühlmittel wird rot"),
                 70, 130, warn, T::temp, v -> { warn = v; save(); }));
         beepRow = row(830, SettingRow.toggle(this, T.t("Beep when the limit is exceeded", "Warnton bei Überschreitung"), null,
                 p.getBoolean(Prefs.BEEP, true), v -> save()));
 
-        // ---- 6. General ----
-        card("6", T.t("General", "Allgemein"));
-        row(600, SettingRow.choice(this, "Language / Sprache", null, new String[]{"English", "Deutsch"}, T.de ? 1 : 0,
-                v -> setLanguage(v == 1)));
-        row(610, SettingRow.choice(this, T.t("Temperature unit", "Temperatureinheit"), null,
-                new String[]{"Celsius (°C)", "Fahrenheit (°F)"}, T.fahrenheit ? 1 : 0, v -> {
-                    if ((v == 1) == T.fahrenheit) return;
-                    save();
-                    T.fahrenheit = v == 1;
-                    p.edit().putString(Prefs.UNIT, T.fahrenheit ? "f" : "c").apply();
-                    reopen(610);   // redraw all texts in the new unit
-                }));
-        autostartRow = row(840, SettingRow.toggle(this, T.t("Start automatically when the radio boots", "Beim Hochfahren des Radios automatisch starten"), null,
-                p.getBoolean(Prefs.AUTOSTART, true), v -> save()));
-        demoRow = row(850, SettingRow.toggle(this, T.t("Demo mode", "Demo-Modus"), T.t("Test without a car", "Ohne Auto testen"),
-                p.getBoolean(Prefs.DEMO, false), v -> save()));
-
-        // ---- 7. Reliable autostart ----
-        card("7", T.t("Reliable autostart", "Zuverlässiger Autostart"));
-        accessText = note("");
-        button(T.t("Turn on accessibility service \"OBD PiP Autostart\"", "Bedienungshilfe „OBD PiP Autostart“ einschalten"), v -> {
-            try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
-            catch (Exception e) { toast(T.t("Please turn it on in Settings under Accessibility", "Bitte in den Einstellungen unter Bedienungshilfen einschalten")); }
-        });
-
-        // ---- 8. Update ----
-        card("8", "Update");
-        updateText = note("");
-        updateText.setTextColor(0xFFFFFFFF);
-        updateAutoRow = row(860, SettingRow.toggle(this, T.t("Check once a day", "Einmal am Tag prüfen"), T.t("Automatically", "Automatisch"),
-                p.getBoolean(Prefs.AUTO_UPDATE, true), v -> save()));
-        button(T.t("Check for updates", "Nach Updates suchen"), v -> checkUpdate());
-        installBtn = button(T.t("Install update", "Update installieren"), v -> installUpdate());
-        installBtn.setBackground(Ui.buttonBg(this, 0xFF0A84FF));
-        installBtn.setVisibility(View.GONE);
-        notesText = note("");
-        notesText.setVisibility(View.GONE);
-
-        // ---- 9. Backup ----
-        card("9", T.t("Backup", "Sicherung"));
-        note(T.t("Saves all settings (adapter, display, values, order …) to a file, e.g. before a reset of the radio.",
-                "Speichert alle Einstellungen (Adapter, Anzeige, Werte, Reihenfolge …) in einer Datei, z. B. vor einem Zurücksetzen des Radios."));
-        button(T.t("Save settings to a file", "Einstellungen in Datei sichern"), v -> backupSave());
-        button(T.t("Restore settings from a file", "Einstellungen aus Datei wiederherstellen"), v -> backupLoad());
-
-        // ---- 10. Last trip ----
-        card("10", T.t("Last trip", "Letzte Fahrt"));
+        // ---- 5. Letzte Fahrt ----
+        card("5", T.t("Last trip", "Letzte Fahrt"));
         tripRow = row(870, SettingRow.toggle(this, T.t("Record trips", "Fahrten aufzeichnen"),
                 T.t("Average and maximum of speed, rpm, temperature and fuel", "Durchschnitt und Maximum von Tempo, Drehzahl, Temperatur und Verbrauch"),
                 p.getBoolean(Prefs.TRIP, false), v -> save()));
@@ -247,15 +196,58 @@ public class MainActivity extends Activity {
             }
         }
 
-        // ---- Help ----
+        // ---- 6. Allgemein ----
+        card("6", T.t("General", "Allgemein"));
+        row(600, SettingRow.choice(this, "Language / Sprache", null, new String[]{"English", "Deutsch"}, T.de ? 1 : 0,
+                v -> setLanguage(v == 1)));
+        row(610, SettingRow.choice(this, T.t("Temperature unit", "Temperatureinheit"), null,
+                new String[]{"Celsius (°C)", "Fahrenheit (°F)"}, T.fahrenheit ? 1 : 0, v -> {
+                    if ((v == 1) == T.fahrenheit) return;
+                    save();
+                    T.fahrenheit = v == 1;
+                    p.edit().putString(Prefs.UNIT, T.fahrenheit ? "f" : "c").apply();
+                    reopen(610);   // redraw all texts in the new unit
+                }));
+        autostartRow = row(840, SettingRow.toggle(this, T.t("Start automatically when the radio boots", "Beim Hochfahren des Radios automatisch starten"), null,
+                p.getBoolean(Prefs.AUTOSTART, true), v -> save()));
+        demoRow = row(850, SettingRow.toggle(this, T.t("Demo mode", "Demo-Modus"), T.t("Test without a car", "Ohne Auto testen"),
+                p.getBoolean(Prefs.DEMO, false), v -> save()));
+        accessText = note("");
+        button(T.t("Reliable autostart: turn on the accessibility service", "Zuverlässiger Autostart: Bedienungshilfe einschalten"), v -> {
+            try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
+            catch (Exception e) { toast(T.t("Please turn it on in Settings under Accessibility", "Bitte in den Einstellungen unter Bedienungshilfen einschalten")); }
+        });
+
+        // ---- 7. Update & Sicherung ----
+        card("7", T.t("Update & backup", "Update & Sicherung"));
+        updateText = note("");
+        updateText.setTextColor(0xFFFFFFFF);
+        updateAutoRow = row(860, SettingRow.toggle(this, T.t("Check once a day", "Einmal am Tag prüfen"), T.t("Automatically", "Automatisch"),
+                p.getBoolean(Prefs.AUTO_UPDATE, true), v -> save()));
+        button(T.t("Check for updates", "Nach Updates suchen"), v -> checkUpdate());
+        installBtn = button(T.t("Install update", "Update installieren"), v -> installUpdate());
+        installBtn.setBackground(Ui.buttonBg(this, 0xFF0A84FF));
+        installBtn.setVisibility(View.GONE);
+        notesText = note("");
+        notesText.setVisibility(View.GONE);
+        note(T.t("Backup — saves all settings to a file, e.g. before a reset of the radio.",
+                "Sicherung — speichert alle Einstellungen in einer Datei, z. B. vor einem Zurücksetzen des Radios."));
+        button(T.t("Save settings to a file", "Einstellungen in Datei sichern"), v -> backupSave());
+        button(T.t("Restore settings from a file", "Einstellungen aus Datei wiederherstellen"), v -> backupLoad());
+
+        // ---- Bedienung ----
         card("?", T.t("How to use", "Bedienung"));
         note(T.t("• Move the overlay: press and drag (or choose a fixed position)\n", "• Overlay verschieben: gedrückt halten und ziehen (oder feste Position wählen)\n")
                 + T.t("• Tap: pause – frees the adapter, e.g. for another OBD app. Tap again: resume\n", "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für eine andere OBD-App. Nochmal antippen: weiter\n")
                 + T.t("• Long press: open these settings\n", "• Lange drücken: diese Einstellungen öffnen\n")
                 + T.t("• Colours: blue < " + T.temp(70) + ", green normal, orange close to the warning limit, red from the warning limit", "• Farben: blau < " + T.temp(70) + ", grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle"));
+        note(T.t("Car controller: turn = next setting, press = change. Settings with ‹ › : press, turn to change the value, press again.",
+                "Auto-Controller: Drehen = nächste Einstellung, Drücken = ändern. Einstellungen mit ‹ › : drücken, drehen zum Ändern, nochmal drücken."));
         note(T.t("Controller (e.g. iDrive/CCC) not working? Open the test, use the controller, and report the codes.",
                 "Controller (z. B. iDrive/CCC) geht nicht? Test öffnen, Controller bedienen und die Codes melden."));
         button(T.t("Controller test", "Controller-Test"), v -> startActivity(new Intent(this, ControllerTestActivity.class)));
+
+        if (!cardTitles.isEmpty()) cardTitles.set(0, T.t("Start", "Start"));   // menu label for the home card
 
         int focus = getIntent().getIntExtra(EXTRA_FOCUS, 0);
         int startCard = 0;

@@ -88,16 +88,14 @@ eine Karte, jede Einstellung eine Zeile: Name links, Wert rechts (‹ Wert › o
 | Bereich | Was einstellen |
 |---|---|
 | (oben) | Status, Overlay starten oder beenden, „Über anderen Apps einblenden“ erlauben |
-| 1. OBD-Adapter | Verbindung, Adapter und Aktualisierung (Auto / Langsam / Normal / Schnell) |
-| 2. Aussehen | Design, Anordnung, Größe, Textgröße, Transparenz des Hintergrunds |
-| 3. Position | Frei (ziehen) oder fest |
-| 4. Werte und Reihenfolge | Welche Werte angezeigt werden und in welcher Reihenfolge |
-| 5. Warnung | Warnschwelle, Warnton |
-| 6. Allgemein | Language / Sprache, Temperatureinheit, Autostart, Demo-Modus |
-| 7. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
-| 8. Update | Installierte Version, tägliche Prüfung, Updates suchen und installieren |
-| 9. Sicherung | Einstellungen in eine Datei speichern bzw. wiederherstellen |
-| 10. Letzte Fahrt | Fahrten aufzeichnen und die letzte zusammenfassen |
+| 1. Verbindung | Verbindungstyp, Adapter und Aktualisierung (Auto / Langsam / Normal / Schnell) |
+| 2. Anzeige | Design, Anordnung, Größe, Textgröße, Transparenz, Position |
+| 3. Werte und Reihenfolge | Welche Werte angezeigt werden und in welcher Reihenfolge |
+| 4. Warnung | Warnschwelle, Warnton |
+| 5. Letzte Fahrt | Fahrten aufzeichnen und die letzte zusammenfassen |
+| 6. Allgemein | Language / Sprache, Temperatureinheit, Autostart, Demo-Modus, zuverlässiger Autostart |
+| 7. Update & Sicherung | Installierte Version, Updates und Sicherung/Wiederherstellung |
+| Bedienung | Tipps und der Controller-Test |
 
 | Einstellung Position | Wert mit dem Drehknopf ändern |
 |---|---|
