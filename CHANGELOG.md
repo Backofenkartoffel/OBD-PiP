@@ -2,6 +2,11 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.12.2
+
+- **In-app update fixed**: the update no longer fails with "has no APK file" when the release's APK is still
+  being attached — it now falls back to the APK committed in the repository. Updating from the car works again.
+
 ## 26.12.1
 
 - **Controller test**: new button under "How to use". If a car controller (e.g. iDrive/CCC) does not operate

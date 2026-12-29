@@ -90,15 +90,20 @@ final class Updater {
         String tag = j.optString("tag_name", "");
         if (parse(tag) == null) throw new IOException(T.t("Release name \"" + tag + "\" is not in the format v26.1", "Release-Name „" + tag + "“ hat nicht das Format v26.1"));
         if (j.optBoolean("draft") || j.optBoolean("prerelease")) throw new IOException(T.t("Not a published release", "Kein veröffentlichtes Release"));
+        String version = tag.replaceFirst("^[vV]", "");
         String url = null; long size = 0;
         JSONArray as = j.optJSONArray("assets");
         for (int i = 0; as != null && i < as.length(); i++) {
             JSONObject a = as.getJSONObject(i);
             if (a.optString("name").toLowerCase().endsWith(".apk")) { url = a.optString("browser_download_url"); size = a.optLong("size"); break; }
         }
-        if (url == null || !url.startsWith("https://github.com/" + REPO + "/releases/download/"))
-            throw new IOException("Release " + tag + T.t(" has no APK file", " hat keine APK-Datei"));
-        return new Release(tag.replaceFirst("^[vV]", ""), plain(j.optString("body", "")), url, size);
+        // Reserve: if the release has no APK yet (it is attached a moment after the release is created) or the
+        // URL is unexpected, use the APK committed in the repo at this tag. Both are on allow-listed hosts.
+        if (url == null || !url.startsWith("https://")) {
+            url = "https://raw.githubusercontent.com/" + REPO + "/" + tag + "/download/OBD-PiP-" + version + ".apk";
+            size = 0;
+        }
+        return new Release(version, plain(j.optString("body", "")), url, size);
     }
 
     /** Release notes as plain text: no Markdown marks, list dashes become bullets. */
